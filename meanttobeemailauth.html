@@ -15,13 +15,23 @@
 </head>
 <body>
   <h2>Opening meant for me…</h2>
-  <p>If the app doesn't open by itself, tap the button below.</p>
+  <p>Tap the button to continue in the app.</p>
   <a id="open" class="button" href="#">OPEN THE APP</a>
+
   <script>
-    var appUrl = 'com.harryo.meantforme://login-callback'
-      + window.location.search + window.location.hash;
+    var scheme = 'com.harryo.meantforme';
+    var pkg = 'com.harryo.MeantforMe';
+    var query = window.location.search;   // carries ?code=… from Supabase
+
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var appUrl = isAndroid
+      // Chrome on Android: intent link names the exact app package.
+      ? 'intent://login-callback' + query +
+        '#Intent;scheme=' + scheme + ';package=' + pkg + ';end'
+      // Everything else: plain deep link.
+      : scheme + '://login-callback' + query + window.location.hash;
+
     document.getElementById('open').href = appUrl;
-    window.location.href = appUrl;
   </script>
 </body>
 </html>
