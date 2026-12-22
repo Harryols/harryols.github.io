@@ -1,18 +1,26 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>meant for me</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #FAF8F5; color: #1A1A1A;
+           text-align: center; padding: 64px 24px; }
+    a.button { display: inline-block; margin-top: 24px; padding: 14px 28px;
+               background: #1A1A1A; color: #fff; border-radius: 999px;
+               text-decoration: none; letter-spacing: 1px; }
+    p { color: #8A8A8A; }
+  </style>
+</head>
 <body>
-  <h2>Continue to Meant to Be</h2>
-
-  <a id="openApp">Open app</a>
-
+  <h2>Opening meant for me…</h2>
+  <p>If the app doesn't open by itself, tap the button below.</p>
+  <a id="open" class="button" href="#">OPEN THE APP</a>
   <script>
-    const appUrl =
-      'com.harryo.meanttobe://login-callback' +
-      window.location.search +
-      window.location.hash;
-
-    document.getElementById('openApp').href = appUrl;
-
+    var appUrl = 'com.harryo.meantforme://login-callback'
+      + window.location.search + window.location.hash;
+    document.getElementById('open').href = appUrl;
     window.location.href = appUrl;
   </script>
 </body>
