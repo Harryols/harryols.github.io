@@ -3,35 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
   <title>meant for me</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #FAF8F5; color: #1A1A1A;
-           text-align: center; padding: 64px 24px; }
-    a.button { display: inline-block; margin-top: 24px; padding: 14px 28px;
-               background: #1A1A1A; color: #fff; border-radius: 999px;
-               text-decoration: none; letter-spacing: 1px; }
-    p { color: #8A8A8A; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           font-family: system-ui, -apple-system, Roboto, sans-serif; background: #fff5f7; color: #333; }
+    .card { max-width: 360px; margin: 24px; padding: 32px 24px; background: #fff; border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center; }
+    h1 { font-size: 22px; margin: 0 0 12px; }
+    p { line-height: 1.5; margin: 0 0 20px; }
+    a.btn { display: inline-block; padding: 14px 28px; border-radius: 999px; background: #e91e63;
+            color: #fff; text-decoration: none; font-weight: 600; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <h2>Opening meant for me…</h2>
-  <p>Tap the button to continue in the app.</p>
-  <a id="open" class="button" href="#">OPEN THE APP</a>
-
+  <div class="card">
+    <div id="ok">
+      <h1>Opening meant for me\u2026</h1>
+      <p>If the app doesn't open by itself, tap the button.</p>
+      <a id="open" class="btn" href="#">Open the app</a>
+    </div>
+    <div id="err" class="hidden">
+      <h1>This link doesn't work anymore</h1>
+      <p id="errText">The link has expired or was already used. Open the app and request a new email.</p>
+      <a id="openErr" class="btn" href="#">Open the app</a>
+    </div>
+  </div>
   <script>
-    var scheme = 'com.harryo.meantforme';
-    var pkg = 'com.harryo.MeantforMe';
-    var query = window.location.search;   // carries ?code=… from Supabase
+    (function () {
+      var SCHEME = 'com.harryo.meantforme';
+      var PATH = 'login-callback';
+      var query = window.location.search;   // ?code=... (PKCE)
+      var hash = window.location.hash;      // #error=... or old-style tokens
 
-    var isAndroid = /Android/i.test(navigator.userAgent);
-    var appUrl = isAndroid
-      // Chrome on Android: intent link names the exact app package.
-      ? 'intent://login-callback' + query +
-        '#Intent;scheme=' + scheme + ';package=' + pkg + ';end'
-      // Everything else: plain deep link.
-      : scheme + '://login-callback' + query + window.location.hash;
+      var params = new URLSearchParams(query);
+      var hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+      var error = params.get('error_code') || params.get('error') ||
+                  hashParams.get('error_code') || hashParams.get('error');
 
-    document.getElementById('open').href = appUrl;
+      var appLink = SCHEME + '://' + PATH + query + hash;
+
+      if (error) {
+        document.getElementById('ok').className = 'hidden';
+        document.getElementById('err').className = '';
+        if (error !== 'otp_expired' && error !== 'access_denied') {
+          document.getElementById('errText').textContent =
+            'Something went wrong with this link. Open the app and try again.';
+        }
+        document.getElementById('openErr').href = SCHEME + '://' + PATH;
+        return;
+      }
+
+      document.getElementById('open').href = appLink;
+
+      // Chrome on Android blocks automatic custom-scheme redirects, but allows intent links.
+      var isAndroid = /Android/i.test(navigator.userAgent);
+      var autoLink = isAndroid
+        ? 'intent://' + PATH + query + '#Intent;scheme=' + SCHEME + ';end'
+        : appLink;
+
+      window.location.replace(autoLink);
+    })();
   </script>
 </body>
 </html>
